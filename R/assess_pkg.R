@@ -32,12 +32,12 @@ assess_pkg <- function(
   
   # Get package name and version
   pkg_desc <- get_pkg_desc(pkg_source_path, 
-                                               fields = c("Package", 
-                                                          "Version"))
+                           fields = c("Package", 
+                                      "Version"))
   pkg_name <- pkg_desc$Package
   pkg_ver <- pkg_desc$Version
   pkg_name_ver <- paste0(pkg_name, "_", pkg_ver)
-
+  
   metadata <- get_risk_metadata()
   results <- create_empty_results(pkg_name, pkg_ver, pkg_source_path, metadata)
   doc_scores <- doc_riskmetric(pkg_name, pkg_ver, pkg_source_path)
@@ -65,7 +65,7 @@ assess_pkg <- function(
   } else {
     package_installed <- TRUE
   }
-    
+  
   covr_list <- test.assessr::get_package_coverage(pkg_source_path, 
                                                   package_installed)
   
@@ -75,7 +75,8 @@ assess_pkg <- function(
   results$tests <- covr_list$test_pkg_data
   
   # add total coverage to results
-  results$covr <- covr_list$total_cov
+  # (multi-framework: recomputed on 0-1 scale from per-framework percentages)
+  results$covr <- compute_total_covr(covr_list)
   
   if (is.na(results$covr) | results$covr == 0L) {
     #  create empty traceability matrix
@@ -83,8 +84,8 @@ assess_pkg <- function(
   } else {
     #  create traceability matrix
     tm_list <- create_traceability_matrix(pkg_name, 
-                                     pkg_source_path,
-                                     covr_list$res_cov) 
+                                          pkg_source_path,
+                                          select_func_covr(covr_list))
   }
   # run R Cmd check
   rcmdcheck_args$path <- pkg_source_path
@@ -125,7 +126,7 @@ assess_pkg <- function(
   
   
   results$export_calc <- assess_exports(pkg_source_path)
-
+  
   # dependencies
   results$dependencies <- risk.assessr::get_session_dependencies(deps)
   
@@ -146,7 +147,7 @@ assess_pkg <- function(
   # get github Data
   github_data <- get_github_data(owner, pkg_name)
   results$github_data <- github_data
-
+  
   # get known security vulnerabilities from the OSV database
   results$vulnerabilities <- get_security_vulnerabilities(pkg_name, pkg_ver)
   
@@ -163,13 +164,13 @@ assess_pkg <- function(
   if (!is.null(pkg_host$cran_links)) {
     
     result_cran <- check_and_fetch_cran_package(pkg_name, pkg_ver)
-
-    version_info <- list("all_versions" = result_cran$all_versions,
-                          "last_version" =  result_cran$last_version)
     
-
+    version_info <- list("all_versions" = result_cran$all_versions,
+                         "last_version" =  result_cran$last_version)
+    
+    
     results$rev_deps <-  cran_revdep(pkg_name) 
-        
+    
   } else if (!is.null(pkg_host$bioconductor_links)) {
     
     html_content <- fetch_bioconductor_releases()
@@ -191,9 +192,9 @@ assess_pkg <- function(
   
   all_versions <- version_info$all_versions
   last_version <- version_info$last_version
-
+  
   if (!is.null(all_versions)) {
-
+    
     index <- which(sapply(all_versions, function(x) x$version == pkg_ver))
     
     if (length(index) == 0) {
@@ -228,10 +229,10 @@ assess_pkg <- function(
   results <- rapply( results, f=function(x) ifelse(is.na(x),0,x), how="replace" )
   
   return(list(
-              results = results,
-              covr_list = covr_list,
-              tm_list = tm_list,
-              check_list = check_list,
-              risk_analysis = get_risk_analysis(results)
-              ))
+    results = results,
+    covr_list = covr_list,
+    tm_list = tm_list,
+    check_list = check_list,
+    risk_analysis = get_risk_analysis(results)
+  ))
 }
