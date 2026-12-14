@@ -153,7 +153,7 @@ dep_data
 #> 
 #> $stringr$vctrs
 #> $stringr$vctrs$version
-#> [1] "0.7.3"
+#> [1] "0.7.4"
 #> 
 #> $stringr$vctrs$cli
 #> $stringr$vctrs$cli$version
@@ -204,7 +204,7 @@ print_tree(dep_data)
 #>     │   ├── tools (base)
 #>     │   ├── utils (base)
 #>     │   └── stats (base)
-#>     └── vctrs (v0.7.3)
+#>     └── vctrs (v0.7.4)
 #>         ├── cli (v3.6.6)
 #>         │   └── utils (base)
 #>         ├── glue (v1.8.1)
@@ -275,7 +275,7 @@ print_tree(dep_data_with_license)
 #>     │   ├── tools (base)
 #>     │   ├── utils (base)
 #>     │   └── stats (base)
-#>     └── vctrs (v0.7.3) MIT + file LICENSE
+#>     └── vctrs (v0.7.4) MIT + file LICENSE
 #>         ├── cli (v3.6.6) MIT + file LICENSE
 #>         │   └── utils (base)
 #>         ├── glue (v1.8.1) MIT + file LICENSE
@@ -329,7 +329,7 @@ print_tree(dep_data_shallow)
 #>     │   ├── tools (base)
 #>     │   ├── utils (base)
 #>     │   └── stats (base)
-#>     └── vctrs (v0.7.3) MIT + file LICENSE
+#>     └── vctrs (v0.7.4) MIT + file LICENSE
 ```
 
 ``` r
@@ -387,7 +387,7 @@ print_tree(dep_data_deep)
 #>     │   ├── tools (base)
 #>     │   ├── utils (base)
 #>     │   └── stats (base)
-#>     └── vctrs (v0.7.3) MIT + file LICENSE
+#>     └── vctrs (v0.7.4) MIT + file LICENSE
 #>         ├── cli (v3.6.6) MIT + file LICENSE
 #>         │   └── utils (base)
 #>         ├── glue (v1.8.1) MIT + file LICENSE

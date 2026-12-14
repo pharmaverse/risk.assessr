@@ -131,3 +131,13 @@ stringr$tm_list$function_type$rexported
 
 stringr$tm_list$function_type$experimental
 ```
+
+## Packages with multiple testing frameworks
+
+When a package uses more than one testing framework (for example
+`testthat` and `RUnit`), `test.assessr` returns one coverage result per
+framework. The traceability matrix then reports `coverage_percent` as
+the highest coverage any framework achieves for each script, and adds
+one `coverage_percent_<framework>` column per framework. The overall
+package coverage is the mean of the per-framework totals.
+Single-framework packages are unaffected.

@@ -28,7 +28,7 @@ create_traceability_matrix(
 
 - func_covr:
 
-  function coverage
+  res_cov list, or multi-framework covr_list from test.assessr
 
 - verbose:
 
@@ -87,7 +87,13 @@ tm_list_covr <- create_traceability_matrix(pkg_name,
                                       pkg_source_path,
                                       covr_list$res_cov)
                                       
-# run with test coverage parameter but no test coverage list                                        
+# run with a package that has multiple testing frameworks
+# (pass the whole covr_list instead of covr_list$res_cov)
+# tm_list_multi <- create_traceability_matrix(pkg_name,
+#                                       pkg_source_path,
+#                                       covr_list)
+
+# run with test coverage parameter but no test coverage list                                      
 tm_list_no_covr_list <- create_traceability_matrix(pkg_name, 
                                       pkg_source_path)   
                                          

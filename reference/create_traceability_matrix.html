@@ -65,7 +65,7 @@ the R scripts containing them, and the test scripts that reference them.</p>
 
 
 <dt id="arg-func-covr">func_covr<a class="anchor" aria-label="anchor" href="#arg-func-covr"></a></dt>
-<dd><p>function coverage</p></dd>
+<dd><p>res_cov list, or multi-framework covr_list from test.assessr</p></dd>
 
 
 <dt id="arg-verbose">verbose<a class="anchor" aria-label="anchor" href="#arg-verbose"></a></dt>
@@ -124,7 +124,13 @@ the R scripts containing them, and the test scripts that reference them.</p>
 <span class="r-in"><span>                                      <span class="va">pkg_source_path</span>,</span></span>
 <span class="r-in"><span>                                      <span class="va">covr_list</span><span class="op">$</span><span class="va">res_cov</span><span class="op">)</span></span></span>
 <span class="r-in"><span>                                      </span></span>
-<span class="r-in"><span><span class="co"># run with test coverage parameter but no test coverage list                                        </span></span></span>
+<span class="r-in"><span><span class="co"># run with a package that has multiple testing frameworks</span></span></span>
+<span class="r-in"><span><span class="co"># (pass the whole covr_list instead of covr_list$res_cov)</span></span></span>
+<span class="r-in"><span><span class="co"># tm_list_multi &lt;- create_traceability_matrix(pkg_name,</span></span></span>
+<span class="r-in"><span><span class="co">#                                       pkg_source_path,</span></span></span>
+<span class="r-in"><span><span class="co">#                                       covr_list)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># run with test coverage parameter but no test coverage list                                      </span></span></span>
 <span class="r-in"><span><span class="va">tm_list_no_covr_list</span> <span class="op">&lt;-</span> <span class="fu">create_traceability_matrix</span><span class="op">(</span><span class="va">pkg_name</span>, </span></span>
 <span class="r-in"><span>                                      <span class="va">pkg_source_path</span><span class="op">)</span>   </span></span>
 <span class="r-in"><span>                                         </span></span>
