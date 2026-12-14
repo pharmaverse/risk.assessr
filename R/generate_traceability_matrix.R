@@ -36,9 +36,9 @@
 #' @importFrom remotes download_version
 #' @export
 generate_traceability_matrix <- function(package_name, version = NA, repos = getOption("repos"), execute_coverage = FALSE) {
-
+  
   temp_file <- get_package_tarfile(package_name = package_name, version = version, repos = repos)
-
+  
   if (is.null(temp_file)) {
     return(NULL)
   }
@@ -64,7 +64,7 @@ generate_traceability_matrix <- function(package_name, version = NA, repos = get
     traceability_matrix <- create_traceability_matrix(
       pkg_name = package_name,
       pkg_source_path = pkg_source_path,
-      func_covr = if (is.null(covr_list)) NULL else covr_list$res_cov,
+      func_covr = select_func_covr(covr_list),
       execute_coverage = execute_coverage
     )
   } else {

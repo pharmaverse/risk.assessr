@@ -1338,9 +1338,8 @@ test_that("create_traceability_matrix returns empty TM and emits 'unsuccessful' 
   # the test intent explicit.
   mockery::stub(
     create_traceability_matrix,
-    "as.data.frame.table",
-    function(...) data.frame(other = c("a", "b"), Freq = c(1, 2),
-                             stringsAsFactors = FALSE)
+    "coverage_to_join_df",
+    function(...) NULL
   )
   
   msgs <- testthat::capture_messages(
@@ -1412,11 +1411,11 @@ test_that("create_traceability_matrix failure-branch message interpolates pkg_na
   mockery::stub(create_traceability_matrix, "get_func_descriptions",          function(pkg) list(fun1 = "desc1"))
   mockery::stub(create_traceability_matrix, "fine_grained_tms",               function(tm, pkg) list(tm = tm))
   
-  # Empty data frame -> no Var1 column -> cl_exists == FALSE.
+  # No Var1 column -> coverage_to_join_df() returns NULL.
   mockery::stub(
     create_traceability_matrix,
-    "as.data.frame.table",
-    function(...) data.frame()
+    "coverage_to_join_df",
+    function(...) NULL
   )
   
   msgs <- testthat::capture_messages(

@@ -5,7 +5,7 @@
 #' 
 #' @param pkg_name name of package
 #' @param pkg_source_path path to a source package
-#' @param func_covr function coverage
+#' @param func_covr res_cov list, or multi-framework covr_list from test.assessr
 #' @param verbose Logical (`TRUE`/`FALSE`). If `TRUE`, show any warnings/messages per function.
 #' @param execute_coverage Logical (`TRUE`/`FALSE`). If `TRUE`, execute test coverage.
 #'
@@ -53,7 +53,13 @@
 #'                                       pkg_source_path,
 #'                                       covr_list$res_cov)
 #'                                       
-#' # run with test coverage parameter but no test coverage list                                        
+#' # run with a package that has multiple testing frameworks
+#' # (pass the whole covr_list instead of covr_list$res_cov)
+#' # tm_list_multi <- create_traceability_matrix(pkg_name,
+#' #                                       pkg_source_path,
+#' #                                       covr_list)
+#'
+#' # run with test coverage parameter but no test coverage list                                      
 #' tm_list_no_covr_list <- create_traceability_matrix(pkg_name, 
 #'                                       pkg_source_path)   
 #'                                          
@@ -204,8 +210,21 @@ create_traceability_matrix <- function(pkg_name,
     
     if (execute_coverage == TRUE) {
       
-      if (is.null(func_covr) || is.null(func_covr$coverage) || 
-          is.null(func_covr$coverage$filecoverage)) {
+      # multiple testing frameworks: combine per-framework file coverage
+      combined <- NULL
+      fw_cols <- character(0)
+      if (is_multi_framework_covr(func_covr)) {
+        combined <- combine_framework_coverage(func_covr)
+        if (is.null(combined)) {
+          func_covr <- NULL
+        } else {
+          fw_cols <- combined$fw_cols
+        }
+      }
+      multi_ok <- !is.null(combined)
+      
+      if (!multi_ok && (is.null(func_covr) || is.null(func_covr$coverage) ||
+                        is.null(func_covr$coverage$filecoverage))) {
         message(glue::glue("the execute_coverage parameter = TRUE but the 'function_coverage' object for {pkg_name} is NULL or non compliant"))
         
         # create dummy func_coverage to allow for 
@@ -238,70 +257,24 @@ create_traceability_matrix <- function(pkg_name,
         )
       }
       message(glue::glue("creating traceability matrices for {pkg_name} with test coverage"))
-      # convert array to df (covr/test.assessr use a 1-D array with dimnames; plain vectors break
-      # as.data.frame.table() with 'dimnames applied to non-array')
-      
-      fc <- func_covr$coverage$filecoverage
-      if (!is.null(fc) && (is.numeric(fc) || is.integer(fc)) &&
-          !is.array(fc) && !inherits(fc, "table")) {
-        dn <- names(fc)
-        if (is.null(dn)) dn <- as.character(seq_along(fc))
-        fc <- structure(as.numeric(fc), dim = length(fc), dimnames = list(dn))
+      # convert coverage to a join table (covr/test.assessr use a 1-D array
+      # with dimnames; for multiple frameworks coverage is combined per script)
+      if (multi_ok) {
+        func_coverage <- combined$func_coverage
+      } else {
+        func_coverage <- coverage_to_join_df(func_covr$coverage$filecoverage)
       }
-      # stringsAsFactors = FALSE keeps Var1 as character; the default (TRUE)
-      # would produce a factor whose integer codes break the downstream join.
-      func_coverage <- as.data.frame.table(fc, stringsAsFactors = FALSE)
       
-      # check for column existence
-      column_exists <- function(df, column_name) {
-        return(column_name %in% names(df))
-      }
-      cl_exists <- column_exists(func_coverage, "Var1")
-      
-      if (cl_exists == TRUE) {  
-        
-        # Step 1: Strip absolute temp-path prefix if Var1 contains full paths.
-        # Works on Linux (/tmp/…), macOS (/var/folders/…), and Windows
-        # (C:/Users/…/AppData/Local/Temp/…).
-        # Step 1: Reduce each Var1 to its last two path components (e.g.
-        # "R/foo.R"). extract_short_path is OS-agnostic (handles both "/" and
-        # "\\") and does not depend on pkg_name, so it works even when covr
-        # unpacks the source into a versioned directory like
-        # "data.table-1.17.0/" where matching on "/<pkg_name>/" would fail.
-        func_coverage$Var1 <- vapply(
-          func_coverage$Var1,
-          extract_short_path,
-          FUN.VALUE = character(1),
-          USE.NAMES = FALSE
-        )
-        
-        # Step 2: Rename columns
-        func_coverage <- func_coverage %>%
-          rename(code_script = Var1, coverage_percent = Freq)
-        
-        # Step 3: If code_script values are bare filenames with no directory
-        # separator (e.g. "foo.R" instead of "R/foo.R"), prepend "R/" so the
-        # join key matches the format produced by fs::path_rel in exports_df.
-        # After Step 1 all separators are already forward slashes, so only
-        # "/" needs checking here.
-        func_coverage$code_script <- ifelse(
-          !is.na(func_coverage$code_script) &
-            !grepl("/", func_coverage$code_script),
-          paste0("R/", func_coverage$code_script),
-          func_coverage$code_script
-        )
+      if (!is.null(func_coverage)) {
         
         exports_df <- exports_df %>%
           dplyr::mutate(.join_key = normalize_code_script_key(code_script))
         
-        func_coverage <- func_coverage %>%
-          dplyr::mutate(.join_key = normalize_code_script_key(code_script)) %>%
-          dplyr::distinct(.join_key, .keep_all = TRUE)
-        
         # create total traceability matrix
         tm <- dplyr::left_join(
           exports_df,
-          func_coverage %>% dplyr::select(.join_key, coverage_percent),
+          func_coverage %>%
+            dplyr::select(.join_key, coverage_percent, dplyr::any_of(fw_cols)),
           by = ".join_key"
         ) %>%
           dplyr::select(-.join_key) 
