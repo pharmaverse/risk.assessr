@@ -13,6 +13,11 @@
 * moved `tools` to `Imports`
 * add `generate_security_vulnerabilities` extraction function
 
+## Changes in version 4.1.4
+* **Updated dependency `test.assessr` (>= 2.1.4)** is now in `Imports`.
+  Reporting on `test.assessr (>= 2.1.4)` multi framework results upgraded
+  Affected tests were updated to process new results.
+  
 ## Changes in version 4.1.0
 * **New dependency `test.assessr` (>= 2.1.0)** is now in `Imports`.
   Unit-test-coverage processing has been extracted out of `risk.assessr`
@@ -165,6 +170,56 @@ installing non_existent_directory locally
 No such file or directory: non_existent_directory
 
 * **Cause**: This message is simulating failure when there is no local directory for installation.
+
+`risk.assessr:::combine_framework_coverage` produces these:
+
+* **message** 
+creating traceability matrix for pls
+creating traceability matrices for pls with test coverage
+traceability matrix for pls unsuccessful
+medium risk coverage traceability matrix for pls not generated
+traceability matrix for pls unsuccessful
+defunct functions traceability matrix for pls not generated
+traceability matrix for pls unsuccessful
+imported functions traceability matrix for pls not generated
+traceability matrix for pls unsuccessful
+rexported functions traceability matrix for pls not generated
+traceability matrix for pls unsuccessful
+experimental functions traceability matrix for pls not generated
+traceability matrices for pls successful
+creating traceability matrix for pls
+the execute_coverage parameter = TRUE but the 'function_coverage' object for pls is NULL or non compliant
+creating traceability matrices for pls with test coverage
+traceability matrix for pls unsuccessful
+medium risk coverage traceability matrix for pls not generated
+traceability matrix for pls unsuccessful
+low risk coverage traceability matrix for pls not generated
+traceability matrix for pls unsuccessful
+defunct functions traceability matrix for pls not generated
+traceability matrix for pls unsuccessful
+imported functions traceability matrix for pls not generated
+traceability matrix for pls unsuccessful
+rexported functions traceability matrix for pls not generated
+traceability matrix for pls unsuccessful
+experimental functions traceability matrix for pls not generated
+traceability matrices for pls successful
+creating traceability matrix for pls
+creating traceability matrices for pls with test coverage
+traceability matrix for pls unsuccessful
+defunct functions traceability matrix for pls not generated
+traceability matrix for pls unsuccessful
+imported functions traceability matrix for pls not generated
+traceability matrix for pls unsuccessful
+rexported functions traceability matrix for pls not generated
+traceability matrix for pls unsuccessful
+experimental functions traceability matrix for pls not generated
+traceability matrices for pls successful
+creating traceability matrix for pls
+creating traceability matrices for pls with test coverage
+traceability matrix for pls unsuccessful
+
+* **Cause**: These messages is simulating the loading of the pls package to 
+create a multi testing frameworks for testing traceability matrices.
 
 `risk.assessr::run_coverage` produces these:
 
