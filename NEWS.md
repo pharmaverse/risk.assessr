@@ -2,7 +2,7 @@
 
   - traceability matrix handles multiple testing frameworks 
   - CRAN test hardening  for tests and helpers
-  - remove mathjax warning from reports
+  - remove mathjax warning from both reports
   - add fetch multiple pages from `OSV` database
 
 ## New Features
