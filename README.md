@@ -98,7 +98,7 @@ Note: This process can be very time-consuming and is recommended to be performed
 | traceability matrix| maps exported functions to test coverage, documentation by risk and function type| tm_list |
 
 
-## Publication/presentation
+## Publications/presentations
 
 1. **Conference:** Connect 2025  
    **Location:** Orlando, US  
