@@ -61,8 +61,6 @@ Suggests:
   mockery,
   ggplot2,
   DT
-Remotes:
-  pharmaverse/test.assessr  
 Encoding: UTF-8
 LazyData: true
 Config/testthat/edition: 3
