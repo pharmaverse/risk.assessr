@@ -64,7 +64,6 @@ dep_data <- fetch_all_dependencies("stringr")
 #> Dependency tree in progress for rlang package
 #> Finished building for rlang
 #> Dependency tree in progress for stringi package
-#> Failed to download or parse stringi - download from 'http://cran.us.r-project.org/src/contrib/stringi_1.8.9.tar.gz' failed
 #> Finished building for stringi
 #> Dependency tree in progress for vctrs package
 #> Dependency tree in progress for cli package
@@ -142,6 +141,15 @@ dep_data
 #> $stringr$stringi$version
 #> [1] "1.8.9"
 #> 
+#> $stringr$stringi$tools
+#> [1] "base"
+#> 
+#> $stringr$stringi$utils
+#> [1] "base"
+#> 
+#> $stringr$stringi$stats
+#> [1] "base"
+#> 
 #> 
 #> $stringr$vctrs
 #> $stringr$vctrs$version
@@ -193,6 +201,9 @@ print_tree(dep_data)
 #>     ├── rlang (v1.3.0)
 #>     │   └── utils (base)
 #>     ├── stringi (v1.8.9)
+#>     │   ├── tools (base)
+#>     │   ├── utils (base)
+#>     │   └── stats (base)
 #>     └── vctrs (v0.7.4)
 #>         ├── cli (v3.6.6)
 #>         │   └── utils (base)
@@ -296,7 +307,6 @@ dep_data_shallow <- fetch_all_dependencies("stringr", get_license = TRUE, max_le
 #> Dependency tree in progress for rlang package
 #> Finished building for rlang
 #> Dependency tree in progress for stringi package
-#> Failed to download or parse stringi - download from 'http://cran.us.r-project.org/src/contrib/stringi_1.8.9.tar.gz' failed
 #> Finished building for stringi
 #> Dependency tree in progress for vctrs package
 #> Dependency tree in progress for cli package
@@ -315,7 +325,10 @@ print_tree(dep_data_shallow)
 #>     ├── magrittr (v2.0.5) MIT + file LICENSE
 #>     ├── rlang (v1.3.0) MIT + file LICENSE
 #>     │   └── utils (base)
-#>     ├── stringi (v1.8.9)
+#>     ├── stringi (v1.8.9) file LICENSE
+#>     │   ├── tools (base)
+#>     │   ├── utils (base)
+#>     │   └── stats (base)
 #>     └── vctrs (v0.7.4) MIT + file LICENSE
 ```
 

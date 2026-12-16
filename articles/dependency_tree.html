@@ -59,7 +59,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>Dependency tree</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/pharmaverse/risk.assessr/blob/main/vignettes/dependency_tree.Rmd" class="external-link"><code>vignettes/dependency_tree.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/pharmaverse/risk.assessr/blob/v4.1.4/vignettes/dependency_tree.Rmd" class="external-link"><code>vignettes/dependency_tree.Rmd</code></a></small>
       <div class="d-none name"><code>dependency_tree.Rmd</code></div>
     </div>
 
@@ -120,7 +120,6 @@ control for exploring dependency layers.</p>
 <span><span class="co">#&gt; Dependency tree in progress for rlang package</span></span>
 <span><span class="co">#&gt; Finished building for rlang</span></span>
 <span><span class="co">#&gt; Dependency tree in progress for stringi package</span></span>
-<span><span class="co">#&gt; Failed to download or parse stringi - download from 'http://cran.us.r-project.org/src/contrib/stringi_1.8.9.tar.gz' failed</span></span>
 <span><span class="co">#&gt; Finished building for stringi</span></span>
 <span><span class="co">#&gt; Dependency tree in progress for vctrs package</span></span>
 <span><span class="co">#&gt; Dependency tree in progress for cli package</span></span>
@@ -195,6 +194,15 @@ control for exploring dependency layers.</p>
 <span><span class="co">#&gt; $stringr$stringi$version</span></span>
 <span><span class="co">#&gt; [1] "1.8.9"</span></span>
 <span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $stringr$stringi$tools</span></span>
+<span><span class="co">#&gt; [1] "base"</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $stringr$stringi$utils</span></span>
+<span><span class="co">#&gt; [1] "base"</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $stringr$stringi$stats</span></span>
+<span><span class="co">#&gt; [1] "base"</span></span>
+<span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $stringr$vctrs</span></span>
 <span><span class="co">#&gt; $stringr$vctrs$version</span></span>
@@ -243,6 +251,9 @@ control for exploring dependency layers.</p>
 <span><span class="co">#&gt;     ├── rlang (v1.3.0)</span></span>
 <span><span class="co">#&gt;     │   └── utils (base)</span></span>
 <span><span class="co">#&gt;     ├── stringi (v1.8.9)</span></span>
+<span><span class="co">#&gt;     │   ├── tools (base)</span></span>
+<span><span class="co">#&gt;     │   ├── utils (base)</span></span>
+<span><span class="co">#&gt;     │   └── stats (base)</span></span>
 <span><span class="co">#&gt;     └── vctrs (v0.7.4)</span></span>
 <span><span class="co">#&gt;         ├── cli (v3.6.6)</span></span>
 <span><span class="co">#&gt;         │   └── utils (base)</span></span>
@@ -338,7 +349,6 @@ parameter:</p>
 <span><span class="co">#&gt; Dependency tree in progress for rlang package</span></span>
 <span><span class="co">#&gt; Finished building for rlang</span></span>
 <span><span class="co">#&gt; Dependency tree in progress for stringi package</span></span>
-<span><span class="co">#&gt; Failed to download or parse stringi - download from 'http://cran.us.r-project.org/src/contrib/stringi_1.8.9.tar.gz' failed</span></span>
 <span><span class="co">#&gt; Finished building for stringi</span></span>
 <span><span class="co">#&gt; Dependency tree in progress for vctrs package</span></span>
 <span><span class="co">#&gt; Dependency tree in progress for cli package</span></span>
@@ -357,7 +367,10 @@ parameter:</p>
 <span><span class="co">#&gt;     ├── magrittr (v2.0.5) MIT + file LICENSE</span></span>
 <span><span class="co">#&gt;     ├── rlang (v1.3.0) MIT + file LICENSE</span></span>
 <span><span class="co">#&gt;     │   └── utils (base)</span></span>
-<span><span class="co">#&gt;     ├── stringi (v1.8.9)</span></span>
+<span><span class="co">#&gt;     ├── stringi (v1.8.9) file LICENSE</span></span>
+<span><span class="co">#&gt;     │   ├── tools (base)</span></span>
+<span><span class="co">#&gt;     │   ├── utils (base)</span></span>
+<span><span class="co">#&gt;     │   └── stats (base)</span></span>
 <span><span class="co">#&gt;     └── vctrs (v0.7.4) MIT + file LICENSE</span></span></code></pre></div>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Deeper exploration (5 levels)</span></span>
