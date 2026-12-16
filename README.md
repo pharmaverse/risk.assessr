@@ -4,7 +4,7 @@
 
 <!-- badges: start -->
 ![R-CMD-check](https://img.shields.io/badge/R%20CMD%20check-Passing-brightgreen.svg)
-![Coverage](https://img.shields.io/badge/coverage-95%25-brightgreen.svg)
+![Coverage](https://img.shields.io/badge/coverage-97%25-brightgreen.svg)
 ![Pharmaverse](http://pharmaverse.org/shields/risk.assessr.svg)
 <!-- badges: end -->
 
