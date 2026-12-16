@@ -1,5 +1,14 @@
 # Changelog
 
+## risk.assessr 4.1.4
+
+- traceability matrix handles multiple testing frameworks
+- CRAN test hardening for tests and helpers
+- remove mathjax warning from both reports
+- add fetch multiple pages from `OSV` database
+
+### New Features
+
 ## risk.assessr 4.1.3
 
 CRAN release: 2026-09-22
