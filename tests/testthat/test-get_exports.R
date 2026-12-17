@@ -522,14 +522,8 @@ test_that("classify_function_body handles S7 generic with methods", {
   # Stub get to return the S7 generic object
   mockery::stub(classify_function_body, "get", function(name, envir) mock_s7_generic)
   
-  # Stub S7::methods to return a list of mock methods
-  mockery::stub(classify_function_body, "get", function(name, envir) {
-    if (name == "methods" && identical(envir, asNamespace("S7"))) {
-      function(obj) list(mock_method1, mock_method2)
-    } else {
-      mock_s7_generic
-    }
-  })
+  # Stub the method extraction helper to return mock methods
+  mockery::stub(classify_function_body, "get_s7_generic_methods", function(generic) list(mock_method1, mock_method2))
   
   result <- classify_function_body(row, package_name)
   
@@ -959,9 +953,9 @@ test_that("classify_function_body handles S7 generic with non-empty methods", {
   mockery::stub(classify_function_body, "asNamespace",        function(x) globalenv())
   mockery::stub(classify_function_body, "get", function(name, envir, ...) {
     if (name == "my_s7_gen") make_fake_s7_generic_with_methods()
-    else if (name == "methods") function(obj) list(function(x) x + 99L)
     else NULL
   })
+  mockery::stub(classify_function_body, "get_s7_generic_methods", function(generic) list(function(x) x + 99L))
   
   result <- classify_function_body(row, "mypkg")
   
@@ -982,9 +976,9 @@ test_that("classify_function_body handles S7 generic with empty methods", {
   mockery::stub(classify_function_body, "asNamespace",        function(x) globalenv())
   mockery::stub(classify_function_body, "get", function(name, envir, ...) {
     if (name == "empty_s7_gen") make_fake_s7_generic_no_methods()
-    else if (name == "methods") function(obj) list()
     else NULL
   })
+  mockery::stub(classify_function_body, "get_s7_generic_methods", function(generic) list())
   
   result <- classify_function_body(row, "mypkg")
   
@@ -1010,6 +1004,33 @@ test_that("classify_function_body handles S7 class type", {
   
   expect_equal(result$function_type, "S7 class")
   expect_equal(result$function_body, "<S7 class definition>")
+})
+
+test_that("classify_function_body describes S7 class attributes and constructor", {
+  row <- list(
+    exported_function = "MyS7Class",
+    class             = NA,
+    function_type     = NA,
+    function_body     = NA,
+    where             = "mypkg"
+  )
+  described <- structure(
+    function(a) S7::new_object(S7::S7_object(), a = a),
+    name = "MyS7Class", parent = NULL, properties = list(a = 1), abstract = FALSE,
+    class = c("S7_class", "S7_object")
+  )
+  
+  mockery::stub(classify_function_body, "methods::isGeneric", function(n) FALSE)
+  mockery::stub(classify_function_body, "asNamespace",        function(x) globalenv())
+  mockery::stub(classify_function_body, "get_s3_method",      function(g, cl, p) NULL)
+  mockery::stub(classify_function_body, "get",                function(name, envir, ...) described)
+  
+  result <- classify_function_body(row, "mypkg")
+  
+  expect_equal(result$function_type, "S7 class")
+  expect_true(is.na(result$class))
+  expect_match(result$function_body, "^S7 class MyS7Class; parent: none; properties: a; abstract: FALSE\n")
+  expect_match(result$function_body, "new_object", fixed = TRUE)
 })
 
 test_that("classify_function_body handles rlang fake data pronoun", {
@@ -1080,4 +1101,76 @@ test_that("classify_function_body error handler is reached when body() errors", 
   result <- classify_function_body(row, "mypkg")
   
   expect_equal(result$function_type, "regular function")
+})
+
+test_that("extract_exported_function_info labels S7 external kinds", {
+  nsInfo <- list(exports = c("fun1"))
+  mockery::stub(extract_exported_function_info, "parseNamespaceFile", function(...) nsInfo)
+  mockery::stub(extract_exported_function_info, "getNamespaceExports", function(...) character(0))
+  
+  mockery::stub(extract_exported_function_info, "getExportedValue", function(...) make_fake_s7_sentinel())
+  expect_equal(extract_exported_function_info("/fake/path/testpkg", "testpkg")$function_type, "S7 external generic")
+  
+  mockery::stub(extract_exported_function_info, "getExportedValue", function(...) make_fake_s7_external_class())
+  expect_equal(extract_exported_function_info("/fake/path/testpkg", "testpkg")$function_type, "S7 external class")
+})
+
+test_that("extract_exported_function_info detects unqualified new_object constructor", {
+  nsInfo <- list(exports = c("fun1"))
+  mock_fun <- function(x) new_object(S7_object(), x = x)
+  mockery::stub(extract_exported_function_info, "parseNamespaceFile", function(...) nsInfo)
+  mockery::stub(extract_exported_function_info, "getExportedValue", function(...) mock_fun)
+  mockery::stub(extract_exported_function_info, "getNamespaceExports", function(...) character(0))
+  
+  expect_equal(extract_exported_function_info("/fake/path/testpkg", "testpkg")$function_type, "S7 constructor")
+})
+
+test_that("extract_exported_function_info treats R6 new() call as regular function", {
+  nsInfo <- list(exports = c("fun1"))
+  mock_fun <- function() Gen$new()
+  mockery::stub(extract_exported_function_info, "parseNamespaceFile", function(...) nsInfo)
+  mockery::stub(extract_exported_function_info, "getExportedValue", function(...) mock_fun)
+  mockery::stub(extract_exported_function_info, "getNamespaceExports", function(...) character(0))
+  
+  expect_equal(extract_exported_function_info("/fake/path/testpkg", "testpkg")$function_type, "regular function")
+})
+
+test_that("classify_function_body gives placeholder bodies to S7 external rows", {
+  make_row <- function(type) {
+    list(exported_function = "ext", class = NA, function_type = type, function_body = NA, where = "mypkg")
+  }
+  
+  res_gen <- classify_function_body(make_row("S7 external generic"), "mypkg")
+  expect_equal(res_gen$function_body, "<S7 external generic placeholder>")
+  expect_equal(res_gen$function_type, "S7 external generic")
+  
+  res_cls <- classify_function_body(make_row("S7 external class"), "mypkg")
+  expect_equal(res_cls$function_body, "<S7 external class reference>")
+})
+
+test_that("classify_function_body detects S7 external class from value", {
+  row <- list(exported_function = "ExtCls", class = NA, function_type = NA, function_body = NA, where = "mypkg")
+  mockery::stub(classify_function_body, "methods::isGeneric", function(n) FALSE)
+  mockery::stub(classify_function_body, "asNamespace", function(x) globalenv())
+  mockery::stub(classify_function_body, "get_s3_method", function(g, cl, p) NULL)
+  mockery::stub(classify_function_body, "get", function(name, envir, ...) make_fake_s7_external_class())
+  
+  result <- classify_function_body(row, "mypkg")
+  
+  expect_equal(result$function_type, "S7 external class")
+  expect_equal(result$function_body, "<S7 external class reference>")
+})
+
+test_that("classify_function_body detects unqualified new_object constructor", {
+  row <- list(exported_function = "make", class = NA, function_type = NA, function_body = NA, where = "mypkg")
+  mock_constructor <- function(x) new_object(S7_object(), x = x)
+  mockery::stub(classify_function_body, "methods::isGeneric", function(n) FALSE)
+  mockery::stub(classify_function_body, "asNamespace", function(x) globalenv())
+  mockery::stub(classify_function_body, "get_s3_method", function(g, cl, p) NULL)
+  mockery::stub(classify_function_body, "get", function(name, envir, ...) mock_constructor)
+  
+  result <- classify_function_body(row, "mypkg")
+  
+  expect_equal(result$function_type, "S7 constructor")
+  expect_true(grepl("new_object", result$function_body))
 })
