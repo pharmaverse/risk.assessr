@@ -28,3 +28,21 @@ make_fake_s7_class <- function() {
 make_fake_rlang_pronoun <- function() {
   structure(list(), class = "rlang_fake_data_pronoun")
 }
+
+make_fake_s7_sentinel <- function() {
+  structure(list(), class = c("S7_generic_sentinel", "S7_external_generic"))
+}
+
+make_fake_s7_external_class <- function() {
+  structure(list(), class = "S7_external_class")
+}
+
+make_nested_method_env <- function() {
+  inner <- new.env()
+  assign("chr", function(x) "chr-method", envir = inner)
+  assign("not_a_method", 1L, envir = inner)
+  outer <- new.env()
+  assign("num", function(x) x + 1, envir = outer)
+  assign("nested", inner, envir = outer)
+  outer
+}

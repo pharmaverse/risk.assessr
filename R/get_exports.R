@@ -172,17 +172,13 @@ extract_exported_function_info <- function(.pkg_source_path, package_name) {
       }
     }
     
-    if (inherits(obj, "S7_generic")) {
-      return(list(name = f, class = NA, type = "S7 generic"))
-    }
-    
-    if (inherits(obj, "S7_class")) {
-      return(list(name = f, class = NA, type = "S7 class"))
+    s7_kind <- s7_object_kind(obj)
+    if (!is.na(s7_kind)) {
+      return(list(name = f, class = NA, type = s7_kind))
     }
     
     if (is.function(obj)) {
-      body_text <- paste(deparse(body(obj)), collapse = "\n")
-      if (grepl("S7::new\\(|new\\(", body_text) || grepl("S7::new_object\\(", body_text)) {
+      if (is_s7_constructor_body(body(obj))) {
         return(list(name = f, class = NA, type = "S7 constructor"))
       }
       return(list(name = f, class = NA, type = "regular function"))
@@ -583,6 +579,12 @@ classify_function_body <- function(row, package_name) {
     generic_clean <- generic
   }
   
+  # S7 external generic or external class (no body available)
+  if (!is.na(func_type) && func_type %in% c("S7 external generic", "S7 external class")) {
+    row$function_body <- s7_placeholder_body(func_type)
+    return(row)
+  }
+  
   # S4 generic or method
   if (methods::isGeneric(generic_clean)) {
     s4_info <- get_all_s4_methods(generic_clean)
@@ -598,14 +600,10 @@ classify_function_body <- function(row, package_name) {
   # S7 generic
   if (!is.na(func_type) && func_type == "S7 generic") {
     fun_obj <- tryCatch(get(generic, envir = asNamespace(package_name)), error = function(e) NULL)
-    if (inherits(fun_obj, "S7_generic")) {
-      s7_methods <- get("methods", envir = asNamespace("S7"))(fun_obj)
+    if (identical(s7_object_kind(fun_obj), "S7 generic")) {
+      s7_methods <- get_s7_generic_methods(fun_obj)
       if (length(s7_methods) > 0) {
-        method_bodies <- sapply(s7_methods, function(m) {
-          body <- tryCatch(body(m), error = function(e) NULL)
-          if (!is.null(body)) paste(deparse(body), collapse = "\n") else ""
-        })
-        row$function_body <- paste(method_bodies, collapse = "\n\n")
+        row$function_body <- format_s7_method_bodies(s7_methods)
       } else {
         generic_body <- tryCatch(body(fun_obj), error = function(e) NULL)
         if (!is.null(generic_body)) {
@@ -641,19 +639,21 @@ classify_function_body <- function(row, package_name) {
   value <- tryCatch(get(generic, envir = asNamespace(package)), error = function(e) NULL)
   
   # S7 class or constructor
-  if (inherits(value, "S7_class")) {
-    row$function_type <- "S7 class"
-    row$function_body <- "<S7 class definition>"
+  value_kind <- s7_object_kind(value)
+  if (!is.na(value_kind) && nzchar(s7_placeholder_body(value_kind))) {
+    row$function_type <- value_kind
+    row$function_body <- if (identical(value_kind, "S7 class")) {
+      describe_s7_class(value)
+    } else {
+      s7_placeholder_body(value_kind)
+    }
     return(row)
   }
   
-  if (is.function(value)) {
-    body_text <- paste(deparse(body(value)), collapse = "\n")
-    if (grepl("S7::new\\(|new\\(", body_text) || grepl("S7::new_object\\(", body_text)) {
-      row$function_type <- "S7 constructor"
-      row$function_body <- body_text
-      return(row)
-    }
+  if (is.function(value) && is_s7_constructor_body(body(value))) {
+    row$function_type <- "S7 constructor"
+    row$function_body <- paste(deparse(body(value)), collapse = "\n")
+    return(row)
   }
   
   # Other types
